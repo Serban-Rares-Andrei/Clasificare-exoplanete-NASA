@@ -1,0 +1,90 @@
+{
+  "metrics": {
+    "hgb_roc_auc": 0.9841,
+    "hgb_accuracy": 0.9433,
+    "knn_roc_auc": 0.9475,
+    "knn_accuracy": 0.8847
+  },
+  "best_params": {
+    "min_samples_leaf": 15,
+    "max_leaf_nodes": 63,
+    "max_iter": 450,
+    "max_depth": null,
+    "learning_rate": 0.04,
+    "l2_regularization": 0.5
+  },
+  "confusion_matrix": [
+    [
+      925,
+      43
+    ],
+    [
+      43,
+      507
+    ]
+  ],
+  "top_features": [
+    {
+      "feature": "duty_cycle",
+      "importance": 0.03125,
+      "std": 0.00281
+    },
+    {
+      "feature": "koi_model_snr",
+      "importance": 0.03111,
+      "std": 0.00319
+    },
+    {
+      "feature": "koi_prad",
+      "importance": 0.02557,
+      "std": 0.00223
+    },
+    {
+      "feature": "radius_ratio",
+      "importance": 0.01047,
+      "std": 0.00114
+    },
+    {
+      "feature": "kepler_density_proxy",
+      "importance": 0.01,
+      "std": 0.00133
+    },
+    {
+      "feature": "depth_consistency_ratio",
+      "importance": 0.00731,
+      "std": 0.00113
+    },
+    {
+      "feature": "koi_steff",
+      "importance": 0.00663,
+      "std": 0.00067
+    },
+    {
+      "feature": "koi_srad",
+      "importance": 0.00659,
+      "std": 0.00079
+    },
+    {
+      "feature": "koi_depth",
+      "importance": 0.00568,
+      "std": 0.00103
+    },
+    {
+      "feature": "snr_per_hour",
+      "importance": 0.00505,
+      "std": 0.00113
+    },
+    {
+      "feature": "koi_period",
+      "importance": 0.00324,
+      "std": 0.00071
+    },
+    {
+      "feature": "koi_impact",
+      "importance": 0.00304,
+      "std": 0.00059
+    }
+  ],
+  "high_confidence_candidates": 347,
+  "habitable_zone_candidates": 4
+}
