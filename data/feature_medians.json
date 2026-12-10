@@ -1,0 +1,21 @@
+{
+  "koi_period": 8.088017,
+  "koi_time0bk": 136.42083,
+  "koi_impact": 0.586,
+  "koi_duration": 3.83661,
+  "koi_depth": 501.5,
+  "koi_prad": 2.62,
+  "koi_teq": 933.0,
+  "koi_insol": 180.465,
+  "koi_model_snr": 30.5,
+  "koi_steff": 5774.5,
+  "koi_slogg": 4.438,
+  "koi_srad": 1.0,
+  "koi_kepmag": 14.5,
+  "radius_ratio": 0.024015,
+  "depth_consistency_ratio": 1.069346,
+  "duty_cycle": 0.019461,
+  "kepler_density_proxy": 0.167,
+  "snr_per_hour": 9.198021,
+  "stellar_surface_g": 27415.741719
+}
