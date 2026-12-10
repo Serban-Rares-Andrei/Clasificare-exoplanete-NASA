@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Detector Exoplanete NASA Kepler</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; }
+        input { width: 100%; padding: 8px; margin: 6px 0 14px; box-sizing: border-box; }
+        button { background: #E65100; color: white; padding: 10px 15px; border: none; cursor: pointer; width: 100%; }
+        .rezultat { margin-top: 20px; padding: 12px; background: #f4f4f4; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>Predicție Exoplanetă (NASA Kepler)</h2>
+    <form action="/predict" method="POST">
+        <label>Perioada orbitală (zile):</label>
+        <input type="number" step="any" name="koi_period" value="12.5" required>
+
+        <label>Raza planetei (raze terestre):</label>
+        <input type="number" step="any" name="koi_prad" value="2.1" required>
+
+        <label>Temperatura de echilibru (K):</label>
+        <input type="number" step="any" name="koi_teq" value="280" required>
+
+        <label>Raport Semnal-Zgomot (SNR):</label>
+        <input type="number" step="any" name="koi_model_snr" value="45.0" required>
+
+        <button type="submit">Prezice</button>
+    </form>
+
+    {% if prediction_text %}
+        <div class="rezultat">{{ prediction_text }}</div>
+    {% endif %}
+</body>
+</html>
