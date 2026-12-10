@@ -1,35 +1,231 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Detector Exoplanete NASA Kepler</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Kepler — Exoplanet Discovery Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; }
-        input { width: 100%; padding: 8px; margin: 6px 0 14px; box-sizing: border-box; }
-        button { background: #E65100; color: white; padding: 10px 15px; border: none; cursor: pointer; width: 100%; }
-        .rezultat { margin-top: 20px; padding: 12px; background: #f4f4f4; font-weight: bold; }
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f4f5f7;
+            color: #111827;
+        }
+        .mono {
+            font-family: 'IBM Plex Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: #d1d5db;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 16px;
+            background: #111827;
+            border: 1px solid #111827;
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 12px;
+            height: 16px;
+            background: #111827;
+            border: 1px solid #111827;
+            border-radius: 0;
+            cursor: pointer;
+        }
     </style>
 </head>
-<body>
-    <h2>Predicție Exoplanetă (NASA Kepler)</h2>
-    <form action="/predict" method="POST">
-        <label>Perioada orbitală (zile):</label>
-        <input type="number" step="any" name="koi_period" value="12.5" required>
+<body class="min-h-screen antialiased selection:bg-amber-200 selection:text-gray-900">
 
-        <label>Raza planetei (raze terestre):</label>
-        <input type="number" step="any" name="koi_prad" value="2.1" required>
+    <!-- Top Header Bar -->
+    <header class="bg-white border-b border-gray-300">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-baseline justify-between gap-4">
+            <div class="flex items-baseline gap-4">
+                <span class="mono text-xs font-semibold uppercase tracking-widest px-2 py-0.5 bg-gray-900 text-white">NASA Kepler</span>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-gray-900">Exoplanet Discovery &amp; Transit Simulator</h1>
+                    <p class="text-xs text-gray-500">Test starlight transit signals and discover which Kepler candidates are real planets</p>
+                </div>
+            </div>
 
-        <label>Temperatura de echilibru (K):</label>
-        <input type="number" step="any" name="koi_teq" value="280" required>
+            <!-- Summary Metrics -->
+            <div class="flex flex-wrap items-center divide-x divide-gray-300 border border-gray-300 bg-gray-50 text-xs">
+                <div class="px-3.5 py-1.5">
+                    <span class="text-gray-500 uppercase tracking-wider text-[10px] block">Model Accuracy (AUC)</span>
+                    <span id="stat-auc" class="mono font-semibold text-gray-900">--</span>
+                </div>
+                <div class="px-3.5 py-1.5">
+                    <span class="text-gray-500 uppercase tracking-wider text-[10px] block">Unconfirmed Signals</span>
+                    <span id="stat-total" class="mono font-semibold text-gray-900">--</span>
+                </div>
+                <div class="px-3.5 py-1.5">
+                    <span class="text-gray-500 uppercase tracking-wider text-[10px] block">Likely Planets (&gt;90%)</span>
+                    <span id="stat-high" class="mono font-semibold text-amber-700">--</span>
+                </div>
+            </div>
+        </div>
+    </header>
 
-        <label>Raport Semnal-Zgomot (SNR):</label>
-        <input type="number" step="any" name="koi_model_snr" value="45.0" required>
+    <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
-        <button type="submit">Prezice</button>
-    </form>
+        <!-- SECTION 1: Signal Controls + Live Transit Simulator -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 border border-gray-300 bg-white">
 
-    {% if prediction_text %}
-        <div class="rezultat">{{ prediction_text }}</div>
-    {% endif %}
+            <!-- Left Column: User-Friendly Controls -->
+            <div class="lg:col-span-5 p-6 border-b lg:border-b-0 lg:border-r border-gray-300 flex flex-col justify-between space-y-6">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+                        <div>
+                            <span class="mono text-[11px] uppercase tracking-wider text-gray-400 block">Step 1</span>
+                            <h2 class="text-base font-bold text-gray-900">Planet &amp; Orbit Properties</h2>
+                        </div>
+                        <span id="active-preset-label" class="mono text-xs px-2 py-0.5 border border-gray-300 bg-gray-100 text-gray-700">Custom Values</span>
+                    </div>
+
+                    <!-- Example Presets -->
+                    <div>
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-gray-500 block mb-2">Try a Real Space Example</span>
+                        <div class="grid grid-cols-3 border border-gray-300 divide-x divide-gray-300 text-xs font-medium">
+                            <button type="button" onclick="applyPreset('earth')" class="py-2 px-2 bg-white hover:bg-gray-100 text-gray-800 transition text-center">
+                                Earth-Sized Planet
+                            </button>
+                            <button type="button" onclick="applyPreset('jupiter')" class="py-2 px-2 bg-white hover:bg-gray-100 text-gray-800 transition text-center">
+                                Giant Gas Planet
+                            </button>
+                            <button type="button" onclick="applyPreset('binary')" class="py-2 px-2 bg-white hover:bg-gray-100 text-gray-800 transition text-center">
+                                Double Star (False Alarm)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sliders -->
+                    <div class="space-y-4 text-xs">
+                        <div>
+                            <div class="flex justify-between mb-1.5">
+                                <label class="font-medium text-gray-700">Planet Size <span class="text-gray-400">(Earth = 1.0)</span></label>
+                                <span id="val-prad" class="mono font-semibold text-gray-900">1.6</span>
+                            </div>
+                            <input id="koi_prad" type="range" min="0.4" max="25" step="0.1" value="1.6" oninput="manualSliderChange()" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1.5">
+                                <label class="font-medium text-gray-700">Orbit Length <span class="text-gray-400">(Days per year)</span></label>
+                                <span id="val-period" class="mono font-semibold text-gray-900">45.0</span>
+                            </div>
+                            <input id="koi_period" type="range" min="0.5" max="400" step="0.5" value="45.0" oninput="manualSliderChange()" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1.5">
+                                <label class="font-medium text-gray-700">Planet Temperature <span class="text-gray-400">(Kelvin)</span></label>
+                                <span id="val-teq" class="mono font-semibold text-gray-900">265</span>
+                            </div>
+                            <input id="koi_teq" type="range" min="150" max="2500" step="5" value="265" oninput="manualSliderChange()" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1.5">
+                                <label class="font-medium text-gray-700">Signal Clarity <span class="text-gray-400">(Strength vs. noise)</span></label>
+                                <span id="val-snr" class="mono font-semibold text-gray-900">48</span>
+                            </div>
+                            <input id="koi_model_snr" type="range" min="5" max="200" step="1" value="48" oninput="manualSliderChange()" class="w-full">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 pt-2 border-t border-gray-200">
+                            <div>
+                                <div class="flex justify-between mb-1.5">
+                                    <label class="font-medium text-gray-700">Crossing Path <span class="text-gray-400">(0=Center)</span></label>
+                                    <span id="val-impact" class="mono font-semibold text-gray-900">0.20</span>
+                                </div>
+                                <input id="koi_impact" type="range" min="0" max="0.98" step="0.02" value="0.20" oninput="manualSliderChange()" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1.5">
+                                    <label class="font-medium text-gray-700">Star Dimming <span class="text-gray-400">(ppm)</span></label>
+                                    <span id="val-depth" class="mono font-semibold text-gray-900">240</span>
+                                </div>
+                                <input id="koi_depth" type="range" min="20" max="25000" step="20" value="240" oninput="manualSliderChange()" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-[11px] text-gray-400 border-t border-gray-200 pt-3">
+                    Other star measurements automatically use average values from the NASA Kepler catalog.
+                </div>
+            </div>
+
+            <!-- Right Column: Live Animation & AI Verdict -->
+            <div class="lg:col-span-7 p-6 flex flex-col justify-between space-y-6">
+                <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+                    <div>
+                        <span class="mono text-[11px] uppercase tracking-wider text-gray-400 block">Step 2</span>
+                        <h2 class="text-base font-bold text-gray-900">Starlight Dip Simulation &amp; AI Verdict</h2>
+                    </div>
+                    <span id="habitable-pill" class="hidden mono text-[11px] font-semibold uppercase px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-600">
+                        Habitable Temperature Zone
+                    </span>
+                </div>
+
+                <!-- 2D Star & Light Curve Viewport -->
+                <div class="bg-[#0b0f19] border border-gray-400">
+                    <canvas id="transitCanvas" width="680" height="220" class="w-full h-52 block"></canvas>
+                </div>
+
+                <!-- Classification Output Strip -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 border border-gray-300 divide-y sm:divide-y-0 sm:divide-x divide-gray-300 bg-gray-50">
+                    <div class="p-4">
+                        <div class="text-[11px] uppercase tracking-wider text-gray-500 font-medium">Primary AI Chance</div>
+                        <div id="prob-hgb" class="mono text-2xl font-bold text-gray-900 mt-1">--%</div>
+                        <div id="verdict-text" class="mono text-[11px] font-semibold text-gray-600 mt-1">Calculating...</div>
+                    </div>
+
+                    <div class="p-4">
+                        <div class="text-[11px] uppercase tracking-wider text-gray-500 font-medium">Neighbor Similarity</div>
+                        <div id="prob-knn" class="mono text-2xl font-bold text-gray-800 mt-1">--%</div>
+                        <div class="text-[11px] text-gray-500 mt-1">Compared to known planets</div>
+                    </div>
+
+                    <div class="p-4">
+                        <div class="text-[11px] uppercase tracking-wider text-gray-500 font-medium">Planet Type</div>
+                        <div id="size-class" class="text-sm font-semibold text-gray-900 mt-2">--</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Population Scatter & Probability Histogram -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 border border-gray-300 bg-white divide-y lg:divide-y-0 lg:divide-x divide-gray-300">
+            <div class="p-6">
+                <div class="mb-3 border-b border-gray-200 pb-2">
+                    <span class="mono text-[10px] uppercase tracking-wider text-gray-400 block">Chart 1</span>
+                    <h3 class="text-sm font-bold text-gray-900">Orbit Length vs. Planet Size (All Kepler Signals)</h3>
+                </div>
+                <div id="scatter-plot" class="w-full h-80"></div>
+            </div>
+
+            <div class="p-6">
+                <div class="mb-3 border-b border-gray-200 pb-2">
+                    <span class="mono text-[10px] uppercase tracking-wider text-gray-400 block">Chart 2</span>
+                    <h3 class="text-sm font-bold text-gray-900">How Many Unconfirmed Signals Look Like Real Planets?</h3>
+                </div>
+                <div id="hist-plot" class="w-full h-80"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/static/js/explorer.js"></script>
 </body>
 </html>
