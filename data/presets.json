@@ -1,0 +1,35 @@
+{
+  "earth": {
+    "label": "Earth-Like (K00463.01)",
+    "koi_prad": 1.55,
+    "koi_period": 18.478,
+    "koi_teq": 267.0,
+    "koi_model_snr": 75.7,
+    "koi_impact": 0.712,
+    "koi_depth": 2604.6,
+    "koi_duration": 1.94,
+    "koi_srad": 0.283
+  },
+  "jupiter": {
+    "label": "Hot Jupiter (K00001.01)",
+    "koi_prad": 13.04,
+    "koi_period": 2.471,
+    "koi_teq": 1339.0,
+    "koi_model_snr": 4304.3,
+    "koi_impact": 0.818,
+    "koi_depth": 14230.9,
+    "koi_duration": 1.743,
+    "koi_srad": 0.964
+  },
+  "binary": {
+    "label": "Eclipsing Binary (K05774.01)",
+    "koi_prad": 96.19,
+    "koi_period": 1.214,
+    "koi_teq": 2441.0,
+    "koi_model_snr": 8755.2,
+    "koi_impact": 0.831,
+    "koi_depth": 185129.0,
+    "koi_duration": 5.793,
+    "koi_srad": 1.619
+  }
+}
