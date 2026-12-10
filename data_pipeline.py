@@ -318,7 +318,7 @@ def main():
     # Export JSON configurations for Person 3's interactive web dashboard
     export_web_assets(known_df, cand_df, all_medians, out_dir="data")
 
-    print("\n=== PERSON 1 DATA PIPELINE SUMMARY ===")
+    print("\n=== DATA PIPELINE SUMMARY ===")
     print(f"Labeled training/test dataset: {len(known_df):,} rows -> '{known_path}'")
     print(f"  - Confirmed planets (target=1): {(known_df['target'] == 1).sum():,}")
     print(f"  - False positives   (target=0): {(known_df['target'] == 0).sum():,}")
